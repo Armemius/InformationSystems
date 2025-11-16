@@ -73,7 +73,7 @@
 			sortColumn = null;
 			sortDirection = null;
 		}
-		fetchData();
+		fetchData(undefined);
 	};
 
 	const showSortDirection = (col: columns) => {
@@ -87,9 +87,9 @@
 	};
 
 	onMount(() => {
-		fetchData();
+		fetchData(undefined);
 		unsubscribe = ws.subscribe(() => {
-			fetchData();
+			fetchData(undefined);
 		});
 	});
 
@@ -99,7 +99,7 @@
 		}
 	});
 
-	const fetchData = async () => {
+	const fetchData = async (filter: string | undefined) => {
 		try {
 			const resp = await http.get<Data<number>>('/management/organization/total');
 			totalElements = resp.data.data;
@@ -107,7 +107,7 @@
 				params: {
 					page: currentPage,
 					size: pageSize,
-					filter: currentFilter,
+					filter: filter ?? currentFilter,
 					sortBy: sortColumn ?? 'id',
 					sort: sortDirection ?? 'asc'
 				}
@@ -223,7 +223,9 @@
 	</header>
 
 	<div class="flex w-125 gap-2 px-8">
-		<Input id="zipCode" placeholder="Поиск по названию" type="text" bind:value={filter} />
+		<Input id="zipCode" placeholder="Поиск по названию" type="text" oninput={async (ev) => {
+			await fetchData((ev.target as any).value ?? undefined);
+			}} bind:value={filter} />
 		<Button
 			variant="outline"
 			onclick={() => {
@@ -232,7 +234,7 @@
 				} else {
 					currentFilter = null;
 				}
-				fetchData();
+				fetchData(undefined);
 			}}
 		>
 			<SearchIcon />
@@ -242,7 +244,7 @@
 			onclick={() => {
 				filter = '';
 				currentFilter = null;
-				fetchData();
+				fetchData(undefined);
 			}}
 		>
 			<ResetIcon />
