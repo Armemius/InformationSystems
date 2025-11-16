@@ -42,6 +42,10 @@
 					{
 						title: 'Операции',
 						url: '/operations'
+					},
+					{
+						title: 'Загрузки',
+						url: '/uploads'
 					}
 				]
 			},

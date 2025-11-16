@@ -341,4 +341,237 @@ public class ImportService {
         }
         return null;
     }
+
+    @Transactional
+    public ImportResultDto importCoordinates(MultipartFile file, AppUser currentUser) {
+        ImportResultDto result = new ImportResultDto();
+        result.setSuccess(false);
+        result.setProcessedCount(0);
+        result.setSuccessCount(0);
+
+        try {
+            String content = new String(file.getBytes(), StandardCharsets.UTF_8);
+            Toml toml = new Toml().read(content);
+
+            List<Map<String, Object>> coordinatesData = toml.getList("coordinates");
+
+            if (coordinatesData == null || coordinatesData.isEmpty()) {
+                result.addError("No coordinates found in TOML file");
+                TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                return result;
+            }
+
+            result.setProcessedCount(coordinatesData.size());
+
+            List<CoordinatesImportDto> dtos = new ArrayList<>();
+            for (int i = 0; i < coordinatesData.size(); i++) {
+                Map<String, Object> coordData = coordinatesData.get(i);
+                try {
+                    CoordinatesImportDto dto = parseCoordinates(coordData);
+
+                    if (dto.getX() == null) {
+                        result.addError("Coordinates #" + (i + 1) + ": x is required");
+                        TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                        return result;
+                    }
+                    if (dto.getY() == null) {
+                        result.addError("Coordinates #" + (i + 1) + ": y is required");
+                        TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                        return result;
+                    }
+
+                    Set<ConstraintViolation<CoordinatesImportDto>> violations = validator.validate(dto);
+                    if (!violations.isEmpty()) {
+                        String errors = violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining(", "));
+                        result.addError("Coordinates #" + (i + 1) + ": " + errors);
+                        TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                        return result;
+                    }
+
+                    dtos.add(dto);
+                } catch (Exception e) {
+                    result.addError("Coordinates #" + (i + 1) + ": " + e.getMessage());
+                    TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                    return result;
+                }
+            }
+
+            for (CoordinatesImportDto dto : dtos) {
+                Coordinates coordinates = new Coordinates();
+                coordinates.setOwner(currentUser);
+                coordinates.setX(dto.getX());
+                coordinates.setY(dto.getY());
+                coordinatesRepository.save(coordinates);
+                result.setSuccessCount(result.getSuccessCount() + 1);
+            }
+
+            result.setSuccess(true);
+
+        } catch (IOException e) {
+            result.addError("Error reading file: " + e.getMessage());
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+        } catch (Exception e) {
+            result.addError("Error importing coordinates: " + e.getMessage());
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+        }
+
+        return result;
+    }
+
+    @Transactional
+    public ImportResultDto importLocations(MultipartFile file, AppUser currentUser) {
+        ImportResultDto result = new ImportResultDto();
+        result.setSuccess(false);
+        result.setProcessedCount(0);
+        result.setSuccessCount(0);
+
+        try {
+            String content = new String(file.getBytes(), StandardCharsets.UTF_8);
+            Toml toml = new Toml().read(content);
+
+            List<Map<String, Object>> locationsData = toml.getList("locations");
+
+            if (locationsData == null || locationsData.isEmpty()) {
+                result.addError("No locations found in TOML file");
+                TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                return result;
+            }
+
+            result.setProcessedCount(locationsData.size());
+
+            List<LocationImportDto> dtos = new ArrayList<>();
+            for (int i = 0; i < locationsData.size(); i++) {
+                Map<String, Object> locData = locationsData.get(i);
+                try {
+                    LocationImportDto dto = parseLocation(locData);
+
+                    if (dto.getX() == null) {
+                        result.addError("Location #" + (i + 1) + ": x is required");
+                        TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                        return result;
+                    }
+                    if (dto.getY() == null) {
+                        result.addError("Location #" + (i + 1) + ": y is required");
+                        TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                        return result;
+                    }
+                    if (dto.getZ() == null) {
+                        result.addError("Location #" + (i + 1) + ": z is required");
+                        TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                        return result;
+                    }
+
+                    Set<ConstraintViolation<LocationImportDto>> violations = validator.validate(dto);
+                    if (!violations.isEmpty()) {
+                        String errors = violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining(", "));
+                        result.addError("Location #" + (i + 1) + ": " + errors);
+                        TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                        return result;
+                    }
+
+                    dtos.add(dto);
+                } catch (Exception e) {
+                    result.addError("Location #" + (i + 1) + ": " + e.getMessage());
+                    TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                    return result;
+                }
+            }
+
+            for (LocationImportDto dto : dtos) {
+                Location location = new Location();
+                location.setOwner(currentUser);
+                location.setX(dto.getX());
+                location.setY(dto.getY());
+                location.setZ(dto.getZ());
+                locationRepository.save(location);
+                result.setSuccessCount(result.getSuccessCount() + 1);
+            }
+
+            result.setSuccess(true);
+
+        } catch (IOException e) {
+            result.addError("Error reading file: " + e.getMessage());
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+        } catch (Exception e) {
+            result.addError("Error importing locations: " + e.getMessage());
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+        }
+
+        return result;
+    }
+
+    @Transactional
+    public ImportResultDto importAddresses(MultipartFile file, AppUser currentUser) {
+        ImportResultDto result = new ImportResultDto();
+        result.setSuccess(false);
+        result.setProcessedCount(0);
+        result.setSuccessCount(0);
+
+        try {
+            String content = new String(file.getBytes(), StandardCharsets.UTF_8);
+            Toml toml = new Toml().read(content);
+
+            List<Map<String, Object>> addressesData = toml.getList("addresses");
+
+            if (addressesData == null || addressesData.isEmpty()) {
+                result.addError("No addresses found in TOML file");
+                TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                return result;
+            }
+
+            result.setProcessedCount(addressesData.size());
+
+            List<AddressImportDto> dtos = new ArrayList<>();
+            for (int i = 0; i < addressesData.size(); i++) {
+                Map<String, Object> addrData = addressesData.get(i);
+                try {
+                    AddressImportDto dto = parseAddress(addrData);
+
+                    String error = validateAddress(dto, "Address #" + (i + 1));
+                    if (error != null) {
+                        result.addError(error);
+                        TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                        return result;
+                    }
+
+                    Set<ConstraintViolation<AddressImportDto>> violations = validator.validate(dto);
+                    if (!violations.isEmpty()) {
+                        String errors = violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining(", "));
+                        result.addError("Address #" + (i + 1) + ": " + errors);
+                        TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                        return result;
+                    }
+
+                    dtos.add(dto);
+                } catch (Exception e) {
+                    result.addError("Address #" + (i + 1) + ": " + e.getMessage());
+                    TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                    return result;
+                }
+            }
+
+            for (AddressImportDto dto : dtos) {
+                Location town = getOrCreateLocation(dto.getTown(), currentUser);
+                
+                Address address = new Address();
+                address.setOwner(currentUser);
+                address.setStreet(dto.getStreet());
+                address.setZipCode(dto.getZipCode());
+                address.setTown(town);
+                addressRepository.save(address);
+                result.setSuccessCount(result.getSuccessCount() + 1);
+            }
+
+            result.setSuccess(true);
+
+        } catch (IOException e) {
+            result.addError("Error reading file: " + e.getMessage());
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+        } catch (Exception e) {
+            result.addError("Error importing addresses: " + e.getMessage());
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+        }
+
+        return result;
+    }
 }

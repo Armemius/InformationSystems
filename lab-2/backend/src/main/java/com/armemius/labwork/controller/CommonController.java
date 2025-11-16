@@ -5,6 +5,7 @@ import com.armemius.labwork.annotations.NotifyClients;
 import com.armemius.labwork.data.domain.AppUser;
 import com.armemius.labwork.data.dto.ErrorResponseDto;
 import com.armemius.labwork.data.dto.SimpleSuccessDto;
+import com.armemius.labwork.exception.ConcurrentModificationException;
 import com.armemius.labwork.service.abstractions.CommonService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -12,8 +13,12 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import jakarta.persistence.OptimisticLockException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import org.hibernate.StaleStateException;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
@@ -191,7 +196,13 @@ abstract public class CommonController<T> {
             @Valid @RequestBody T location,
             @Valid @NotNull @PathVariable Long id
     ) {
-        return ResponseEntity.ok(commonService.update(id, location));
+        try {
+            return ResponseEntity.ok(commonService.update(id, location));
+        } catch (OptimisticLockException | OptimisticLockingFailureException | StaleStateException |
+                 PessimisticLockingFailureException e) {
+            throw new ConcurrentModificationException(
+                    "The entity was modified or deleted by another transaction", e);
+        }
     }
 
     @Operation(
@@ -223,8 +234,14 @@ abstract public class CommonController<T> {
     public ResponseEntity<SimpleSuccessDto<String>> delete(
             @Valid @NotNull @PathVariable Long id
     ) {
-        commonService.delete(id);
-        return ResponseEntity.ok(new SimpleSuccessDto<>("Success"));
+        try {
+            commonService.delete(id);
+            return ResponseEntity.ok(new SimpleSuccessDto<>("Success"));
+        } catch (OptimisticLockException | OptimisticLockingFailureException | StaleStateException |
+                 PessimisticLockingFailureException e) {
+            throw new ConcurrentModificationException(
+                    "The entity was modified or deleted by another transaction", e);
+        }
     }
 
 }

@@ -22,7 +22,7 @@
 
 <div class="container mx-auto max-w-4xl p-6">
 	<div class="mb-8">
-		<h1 class="text-3xl font-bold text-primary">Лабораторная работа №1</h1>
+		<h1 class="text-3xl font-bold text-primary">Лабораторная работа №2</h1>
 		<p class="mt-2 text-lg text-muted-foreground">Степанов Арсений Алексеевич</p>
 	</div>
 

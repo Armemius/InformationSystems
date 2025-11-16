@@ -1,5 +1,6 @@
 package com.armemius.labwork.controller;
 
+import com.armemius.labwork.exception.ConcurrentModificationException;
 import com.armemius.labwork.exceptions.LabworkException;
 import com.armemius.labwork.exceptions.auth.UserNotFoundException;
 import com.armemius.labwork.exceptions.auth.UsernameTakenException;
@@ -37,6 +38,13 @@ public class GlobalExceptionHandler {
     // Custom business exceptions
     @ExceptionHandler(UsernameTakenException.class)
     public ResponseEntity<Object> handleUsernameTaken(UsernameTakenException ex) {
+        Map<String, Object> body = createBody(HttpStatus.CONFLICT);
+        body.put("error", ex.getMessage());
+        return new ResponseEntity<>(body, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(ConcurrentModificationException.class)
+    public ResponseEntity<Object> handleConcurrentModification(ConcurrentModificationException ex) {
         Map<String, Object> body = createBody(HttpStatus.CONFLICT);
         body.put("error", ex.getMessage());
         return new ResponseEntity<>(body, HttpStatus.CONFLICT);

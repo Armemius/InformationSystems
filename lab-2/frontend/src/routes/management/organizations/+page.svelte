@@ -4,6 +4,7 @@
 	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
 	import * as Table from '$lib/components/ui/table';
 	import PlusIcon from '@tabler/icons-svelte/icons/plus';
+	import Upload from '@tabler/icons-svelte/icons/upload';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import ResetIcon from '@lucide/svelte/icons/rotate-ccw';
 	import { Label } from '$lib/components/ui/label';
@@ -73,7 +74,36 @@
 			sortColumn = null;
 			sortDirection = null;
 		}
-		fetchData(undefined);
+		fetchData();
+	};
+
+	const uploadFile = async () => {
+		const input = document.createElement('input');
+		input.type = 'file';
+		input.accept = '.toml';
+
+		return new Promise((resolve) => {
+			input.onchange = () => resolve(input.files?.[0] ?? null);
+			input.click();
+		}).then(async (file: any) => {
+			if (!file) {
+				toast('Файл не выбран');
+			}
+
+			const formData = new FormData();
+			formData.append('file', file);
+
+			toast('Обработка файла');
+
+			try {
+				const res = await http.post('/import/organizations', formData, {
+					headers: { 'Content-Type': 'multipart/form-data' }
+				});
+			} catch (ex: any) {
+				console.error(ex?.response?.data?.errors);
+				toast('Ошибка при обработке файла');
+			}
+		});
 	};
 
 	const showSortDirection = (col: columns) => {
@@ -99,7 +129,7 @@
 		}
 	});
 
-	const fetchData = async (filter: string | undefined) => {
+	const fetchData = async (filter: string | undefined = undefined) => {
 		try {
 			const resp = await http.get<Data<number>>('/management/organization/total');
 			totalElements = resp.data.data;
@@ -223,9 +253,15 @@
 	</header>
 
 	<div class="flex w-125 gap-2 px-8">
-		<Input id="zipCode" placeholder="Поиск по названию" type="text" oninput={async (ev) => {
-			await fetchData((ev.target as any).value ?? undefined);
-			}} bind:value={filter} />
+		<Input
+			id="zipCode"
+			placeholder="Поиск по названию"
+			type="text"
+			oninput={async (ev) => {
+				await fetchData((ev.target as any).value ?? undefined);
+			}}
+			bind:value={filter}
+		/>
 		<Button
 			variant="outline"
 			onclick={() => {
@@ -234,7 +270,7 @@
 				} else {
 					currentFilter = null;
 				}
-				fetchData(undefined);
+				fetchData();
 			}}
 		>
 			<SearchIcon />
@@ -244,7 +280,7 @@
 			onclick={() => {
 				filter = '';
 				currentFilter = null;
-				fetchData(undefined);
+				fetchData();
 			}}
 		>
 			<ResetIcon />
@@ -340,18 +376,24 @@
 		</div>
 	</div>
 	<div class="mt-8 mb-4 flex items-center justify-between gap-4 px-4">
-		<Button
-			onclick={() => {
-				if (toggleCreateDialogApi.toggle) {
-					toggleCreateDialogApi.toggle();
-				}
-			}}
-			variant="outline"
-			size="sm"
-		>
-			<PlusIcon />
-			<span class="hidden lg:inline">Добавить новый элемент</span>
-		</Button>
+		<div>
+			<Button
+				onclick={() => {
+					if (toggleCreateDialogApi.toggle) {
+						toggleCreateDialogApi.toggle();
+					}
+				}}
+				variant="outline"
+				size="sm"
+			>
+				<PlusIcon />
+				<span class="hidden lg:inline">Добавить новый элемент</span>
+			</Button>
+			<Button onclick={uploadFile} variant="outline" size="sm">
+				<Upload />
+				<span class="hidden lg:inline">Импорт файла</span>
+			</Button>
+		</div>
 		<div class="flex w-full items-center gap-8 lg:w-fit">
 			<div class="hidden items-center gap-2 lg:flex">
 				<Label for="rows-per-page" class="text-sm font-medium">Строк на странице</Label>
