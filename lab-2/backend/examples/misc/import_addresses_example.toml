@@ -1,0 +1,30 @@
+[[addresses]]
+street = "Main Street 123"
+zip_code = "12345"
+[addresses.town]
+x = 100
+y = 200.5
+z = 300.75
+
+[[addresses]]
+street = "Second Avenue 456"
+zip_code = "67890-1234"
+[addresses.town]
+x = -50
+y = -100.25
+z = 150.0
+
+[[addresses]]
+street = "Park Boulevard"
+# zip_code is optional
+[addresses.town]
+x = 0
+y = 0.0
+z = 100.5
+
+[[addresses]]
+street = "Oak Street 789"
+zip_code = "ABC-123"
+
+[addresses.town]
+id = 1 

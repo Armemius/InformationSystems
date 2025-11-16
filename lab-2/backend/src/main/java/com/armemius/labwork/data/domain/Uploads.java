@@ -31,6 +31,10 @@ public class Uploads {
     @Column(name = "type", nullable = false)
     private UploadStatus type;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payload", nullable = false)
+    private UploadData payload;
+
     @ManyToOne
     @JoinColumn(name = "initiator_id", nullable = false)
     private AppUser initiator;
