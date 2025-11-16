@@ -2,7 +2,7 @@ package com.armemius.labwork.controller;
 
 import com.armemius.labwork.data.dto.SimpleSuccessDto;
 import com.armemius.labwork.data.dto.objects.OrganizationDto;
-import com.armemius.labwork.service.crud.OrganizationCrudService;
+import com.armemius.labwork.service.crud.OrganizationCommonService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
@@ -20,12 +20,12 @@ import java.util.Objects;
 @RequestMapping("/management/organization")
 @Tag(name = "Organization objects API", description = "API for managing organization objects")
 @CrossOrigin("*")
-public class OrganizationController extends CrudController<OrganizationDto> {
+public class OrganizationController extends CommonController<OrganizationDto> {
 
-    private final OrganizationCrudService organizationCrudService;
+    private final OrganizationCommonService organizationCrudService;
 
     @Autowired
-    protected OrganizationController(OrganizationCrudService crudService) {
+    protected OrganizationController(OrganizationCommonService crudService) {
         super(crudService);
         this.organizationCrudService = crudService;
     }

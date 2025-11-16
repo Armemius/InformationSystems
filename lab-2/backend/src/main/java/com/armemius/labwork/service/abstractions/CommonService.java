@@ -6,12 +6,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public abstract class CrudService<K extends Owned, V> {
+public abstract class CommonService<K extends Owned, V> {
 
     protected final JpaRepository<K, Long> repository;
     protected final MapperService<V, K> mapper;
 
-    public CrudService(JpaRepository<K, Long> repository, MapperService<V, K> mapper) {
+    public CommonService(JpaRepository<K, Long> repository, MapperService<V, K> mapper) {
         this.repository = repository;
         this.mapper = mapper;
     }

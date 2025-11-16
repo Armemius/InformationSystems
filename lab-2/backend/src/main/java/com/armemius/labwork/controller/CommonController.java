@@ -5,7 +5,7 @@ import com.armemius.labwork.annotations.NotifyClients;
 import com.armemius.labwork.data.domain.AppUser;
 import com.armemius.labwork.data.dto.ErrorResponseDto;
 import com.armemius.labwork.data.dto.SimpleSuccessDto;
-import com.armemius.labwork.service.abstractions.CrudService;
+import com.armemius.labwork.service.abstractions.CommonService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -28,12 +28,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.util.List;
 import java.util.Objects;
 
-abstract public class CrudController<T> {
+abstract public class CommonController<T> {
 
-    protected final CrudService<?, T> crudService;
+    protected final CommonService<?, T> commonService;
 
-    protected CrudController(CrudService<?, T> crudService) {
-        this.crudService = crudService;
+    protected CommonController(CommonService<?, T> commonService) {
+        this.commonService = commonService;
 
     }
 
@@ -62,7 +62,7 @@ abstract public class CrudController<T> {
             @RequestParam(defaultValue = "asc") String sort,
             @RequestParam(required = false) String filter
     ) {
-        return ResponseEntity.ok(crudService.getAll(
+        return ResponseEntity.ok(commonService.getAll(
                 PageRequest.of(
                         page,
                         size,
@@ -95,7 +95,7 @@ abstract public class CrudController<T> {
             @RequestParam(required = false) String filter
     ) {
         return ResponseEntity.ok(new SimpleSuccessDto<>(
-                crudService.getTotal()
+                commonService.getTotal()
         ));
     }
 
@@ -125,7 +125,7 @@ abstract public class CrudController<T> {
             )
     })
     public ResponseEntity<T> get(@Valid @NotNull @PathVariable Long id) {
-        return ResponseEntity.ok(crudService.get(id));
+        return ResponseEntity.ok(commonService.get(id));
     }
 
     @PostMapping
@@ -158,7 +158,7 @@ abstract public class CrudController<T> {
             @Valid @RequestBody T location,
             @CurrentUser @Parameter(hidden = true) AppUser user
     ) {
-        return ResponseEntity.ok(crudService.create(location, user));
+        return ResponseEntity.ok(commonService.create(location, user));
     }
 
     @PatchMapping("/{id}")
@@ -191,7 +191,7 @@ abstract public class CrudController<T> {
             @Valid @RequestBody T location,
             @Valid @NotNull @PathVariable Long id
     ) {
-        return ResponseEntity.ok(crudService.update(id, location));
+        return ResponseEntity.ok(commonService.update(id, location));
     }
 
     @Operation(
@@ -223,7 +223,7 @@ abstract public class CrudController<T> {
     public ResponseEntity<SimpleSuccessDto<String>> delete(
             @Valid @NotNull @PathVariable Long id
     ) {
-        crudService.delete(id);
+        commonService.delete(id);
         return ResponseEntity.ok(new SimpleSuccessDto<>("Success"));
     }
 
