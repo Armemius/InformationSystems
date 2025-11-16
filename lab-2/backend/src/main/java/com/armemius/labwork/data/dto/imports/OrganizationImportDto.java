@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -24,15 +25,15 @@ public class OrganizationImportDto {
     private AddressImportDto officialAddress;
     
     @NotNull(message = "Annual turnover is required")
-    @Min(value = 0, message = "Annual turnover must be non-negative")
+    @Positive(message = "Annual turnover must be non-negative")
     private Float annualTurnover;
     
     @NotNull(message = "Employees count is required")
-    @Min(value = 0, message = "Employees count must be non-negative")
+    @Positive(message = "Employees count must be non-negative")
     private Integer employeesCount;
     
     @NotNull(message = "Rating is required")
-    @Min(value = 0, message = "Rating must be non-negative")
+    @Positive(message = "Rating must be non-negative")
     private Float rating;
     
     private OrganizationType type;

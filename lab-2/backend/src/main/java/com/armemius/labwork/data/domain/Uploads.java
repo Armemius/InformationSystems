@@ -29,7 +29,7 @@ public class Uploads {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false)
-    private OrganizationType type;
+    private UploadStatus type;
 
     @ManyToOne
     @JoinColumn(name = "initiator_id", nullable = false)

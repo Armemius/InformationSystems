@@ -2,6 +2,7 @@ package com.armemius.labwork.service;
 
 import com.armemius.labwork.data.domain.AppUser;
 import com.armemius.labwork.data.domain.SystemUserRole;
+import com.armemius.labwork.data.domain.UploadStatus;
 import com.armemius.labwork.data.domain.Uploads;
 import com.armemius.labwork.data.repository.UploadsRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +25,24 @@ public class UploadService {
     }
 
     @Transactional
-    public void createUpload(Uploads upload) {
+    public void createSuccessfulUpload(AppUser user, long count) {
+        Uploads upload = new Uploads(
+                null,
+                UploadStatus.SUCCESS,
+                user,
+                count
+        );
+        uploadsRepository.save(upload);
+    }
+
+    @Transactional
+    public void createFailedUpload(AppUser user) {
+        Uploads upload = new Uploads(
+                null,
+                UploadStatus.FAILED,
+                user,
+                null
+        );
         uploadsRepository.save(upload);
     }
 }
