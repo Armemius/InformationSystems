@@ -10,6 +10,7 @@
 	import ChevronsLeftIcon from '@tabler/icons-svelte/icons/chevrons-left';
 	import ChevronLeftIcon from '@tabler/icons-svelte/icons/chevron-left';
 	import ChevronRightIcon from '@tabler/icons-svelte/icons/chevron-right';
+	import Upload from '@tabler/icons-svelte/icons/upload';
 	import ChevronsRightIcon from '@tabler/icons-svelte/icons/chevrons-right';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import DotsVerticalIcon from '@tabler/icons-svelte/icons/dots-vertical';
@@ -152,6 +153,35 @@
 			console.error('Error while deleting item', ex);
 		}
 	};
+
+	const uploadFile = async () => {
+		const input = document.createElement('input');
+		input.type = 'file';
+		input.accept = '.toml';
+
+		return new Promise((resolve) => {
+			input.onchange = () => resolve(input.files?.[0] ?? null);
+			input.click();
+		}).then(async (file: any) => {
+			if (!file) {
+				toast('Файл не выбран');
+			}
+
+			const formData = new FormData();
+			formData.append('file', file);
+
+			toast('Обработка файла');
+
+			try {
+				const res = await http.post('/import/locations', formData, {
+					headers: { 'Content-Type': 'multipart/form-data' }
+				});
+			} catch (ex: any) {
+				console.error(ex?.response?.data?.errors);
+				toast('Ошибка при обработке файла');
+			}
+		});
+	};
 </script>
 
 <div class="grid h-full grid-rows-[min-content_1fr_min-content]">
@@ -214,18 +244,24 @@
 		</div>
 	</div>
 	<div class="mt-8 mb-4 flex items-center justify-between gap-4 px-4">
-		<Button
-			onclick={() => {
-				if (toggleCreateDialogApi.toggle) {
-					toggleCreateDialogApi.toggle();
-				}
-			}}
-			variant="outline"
-			size="sm"
-		>
-			<PlusIcon />
-			<span class="hidden lg:inline">Добавить новый элемент</span>
-		</Button>
+		<div>
+			<Button
+				onclick={() => {
+					if (toggleCreateDialogApi.toggle) {
+						toggleCreateDialogApi.toggle();
+					}
+				}}
+				variant="outline"
+				size="sm"
+			>
+				<PlusIcon />
+				<span class="hidden lg:inline">Добавить новый элемент</span>
+			</Button>
+			<Button onclick={uploadFile} variant="outline" size="sm">
+				<Upload />
+				<span class="hidden lg:inline">Импорт файла</span>
+			</Button>
+		</div>
 		<div class="flex w-full items-center gap-8 lg:w-fit">
 			<div class="hidden items-center gap-2 lg:flex">
 				<Label for="rows-per-page" class="text-sm font-medium">Строк на странице</Label>
