@@ -1,5 +1,20 @@
 package com.armemius.labwork.service;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
+import org.springframework.web.multipart.MultipartFile;
+
 import com.armemius.labwork.data.domain.Address;
 import com.armemius.labwork.data.domain.AppUser;
 import com.armemius.labwork.data.domain.Coordinates;
@@ -15,23 +30,12 @@ import com.armemius.labwork.data.repository.AddressRepository;
 import com.armemius.labwork.data.repository.CoordinatesRepository;
 import com.armemius.labwork.data.repository.LocationRepository;
 import com.armemius.labwork.data.repository.OrganizationRepository;
+import com.armemius.labwork.exceptions.object.DuplicatePostalAddressException;
 import com.moandjiezana.toml.Toml;
+
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -93,9 +97,16 @@ public class ImportService {
                 }
             }
 
-            for (OrganizationImportDto dto : dtos) {
+            for (int i = 0; i < dtos.size(); i++) {
+                OrganizationImportDto dto = dtos.get(i);
                 Organization organization = convertToEntity(dto, currentUser);
-                organizationRepository.save(organization);
+                try {
+                    organizationRepository.saveWithValidation(organization);
+                } catch (DuplicatePostalAddressException e) {
+                    result.addError("Organization #" + (i + 1) + ": " + e.getMessage());
+                    TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                    return result;
+                }
                 result.setSuccessCount(result.getSuccessCount() + 1);
             }
 
@@ -342,7 +353,7 @@ public class ImportService {
         return null;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
     public ImportResultDto importCoordinates(MultipartFile file, AppUser currentUser) {
         ImportResultDto result = new ImportResultDto();
         result.setSuccess(false);

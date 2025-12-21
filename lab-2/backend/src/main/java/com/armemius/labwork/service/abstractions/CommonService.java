@@ -5,6 +5,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 public abstract class CommonService<K extends Owned, V> {
@@ -17,7 +18,7 @@ public abstract class CommonService<K extends Owned, V> {
         this.mapper = mapper;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
     public V create(V dto, AppUser owner) {
         K entity = mapper.toEntity(dto);
         entity.setOwner(owner);
@@ -25,7 +26,7 @@ public abstract class CommonService<K extends Owned, V> {
         return mapper.toDto(saved);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
     public V update(Long id, V dto) {
         K entity = repository.findById(id).orElseThrow(() -> new RuntimeException("Entity not found with id " + id));
         updateEntityFromDto(entity, dto);
@@ -33,7 +34,7 @@ public abstract class CommonService<K extends Owned, V> {
         return mapper.toDto(saved);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
     public void delete(Long id) {
         repository.deleteById(id);
     }

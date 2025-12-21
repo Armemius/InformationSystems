@@ -4,6 +4,7 @@ import com.armemius.labwork.exception.ConcurrentModificationException;
 import com.armemius.labwork.exceptions.LabworkException;
 import com.armemius.labwork.exceptions.auth.UserNotFoundException;
 import com.armemius.labwork.exceptions.auth.UsernameTakenException;
+import com.armemius.labwork.exceptions.object.DuplicatePostalAddressException;
 import com.armemius.labwork.exceptions.object.ObjectNotFoundException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -45,6 +46,13 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ConcurrentModificationException.class)
     public ResponseEntity<Object> handleConcurrentModification(ConcurrentModificationException ex) {
+        Map<String, Object> body = createBody(HttpStatus.CONFLICT);
+        body.put("error", ex.getMessage());
+        return new ResponseEntity<>(body, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(DuplicatePostalAddressException.class)
+    public ResponseEntity<Object> handleDuplicatePostalAddress(DuplicatePostalAddressException ex) {
         Map<String, Object> body = createBody(HttpStatus.CONFLICT);
         body.put("error", ex.getMessage());
         return new ResponseEntity<>(body, HttpStatus.CONFLICT);
