@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 import software.amazon.awssdk.core.ResponseBytes;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.CopyObjectRequest;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
@@ -44,5 +46,29 @@ public class S3Service {
                 s3Client.getObjectAsBytes(request);
 
         return object.asByteArray();
+    }
+
+    public void delete(String key) {
+        DeleteObjectRequest request = DeleteObjectRequest.builder()
+                .bucket(bucket)
+                .key(key)
+                .build();
+
+        s3Client.deleteObject(request);
+    }
+
+    public void copy(String sourceKey, String targetKey) {
+        CopyObjectRequest request = CopyObjectRequest.builder()
+                .sourceBucket(bucket)
+                .destinationBucket(bucket)
+                .sourceKey(sourceKey)
+                .destinationKey(targetKey)
+                .build();
+        s3Client.copyObject(request);
+    }
+
+    public void move(String sourceKey, String targetKey) {
+        copy(sourceKey, targetKey);
+        delete(sourceKey);
     }
 }
