@@ -1,0 +1,59 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:latest
+    container_name: postgres
+    profiles:
+      - env
+      - all
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: is_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  adminer:
+    image: adminer:latest
+    container_name: adminer
+    profiles:
+      - env
+      - all
+    depends_on:
+      - postgres
+    ports:
+      - "8081:8080"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    container_name: is_lab_1_backend
+    profiles:
+      - prod
+      - all
+    restart: always
+    ports:
+      - 8080:8080
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    container_name: is_lab_1_frontend
+    profiles:
+      - prod
+      - all
+    restart: always
+    ports:
+      - 80:80
+
+volumes:
+  postgres_data:

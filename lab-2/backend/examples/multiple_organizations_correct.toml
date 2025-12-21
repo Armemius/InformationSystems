@@ -1,0 +1,78 @@
+[[organizations]]
+name = "Tech Corp"
+annual_turnover = 1000000.0
+employees_count = 50
+rating = 4.5
+type = "COMMERCIAL"
+
+[organizations.coordinates]
+x = 10.5
+y = 20
+
+[organizations.official_address]
+street = "Main Street 123"
+zip_code = "12345"
+
+[organizations.official_address.town]
+x = 100
+y = 200.5
+z = 300.0
+
+[organizations.postal_address]
+street = "12345"
+zip_code = "54321"
+
+[organizations.postal_address.town]
+x = 150
+y = 250.5
+z = 350.0
+
+[[organizations]]
+name = "Minimal Startup"
+annual_turnover = 50000.0
+employees_count = 5
+rating = 3.5
+
+[organizations.coordinates]
+x = 0.0
+y = 0
+
+[[organizations]]
+name = "Postal Only LLC"
+annual_turnover = 300000.0
+employees_count = 15
+rating = 3.8
+type = "GOVERNMENT"
+
+[organizations.coordinates]
+x = 25.0
+y = 50
+
+[organizations.postal_address]
+street = "Postal Route 789"
+zip_code = "20002"
+
+[organizations.postal_address.town]
+x = 250
+y = 350.0
+z = 450.0
+
+[[organizations]]
+name = "Trustworthy Foundation"
+annual_turnover = 2000000.0
+employees_count = 80
+rating = 4.6
+type = "TRUST"
+
+[organizations.coordinates]
+x = 75.0
+y = 150
+
+[organizations.official_address]
+street = "Trust Avenue 999"
+zip_code = "30003"
+
+[organizations.official_address.town]
+x = 750
+y = 850.0
+z = 950.0
