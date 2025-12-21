@@ -14,6 +14,7 @@ public class ImportResultDto {
     private boolean success;
     private int processedCount;
     private int successCount;
+    private String fileS3Key;
     private List<String> errors = new ArrayList<>();
     
     public void addError(String error) {

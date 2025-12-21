@@ -76,7 +76,7 @@ public class ImportController {
         ImportResultDto result = importFunction.apply(file, currentUser);
 
         if (result.isSuccess()) {
-            uploadService.createSuccessfulUpload(currentUser, payload, result.getSuccessCount());
+            uploadService.createSuccessfulUpload(currentUser, payload, result.getSuccessCount(), result.getFileS3Key());
             return ResponseEntity.ok(result);
         } else {
             uploadService.createFailedUpload(currentUser, payload);

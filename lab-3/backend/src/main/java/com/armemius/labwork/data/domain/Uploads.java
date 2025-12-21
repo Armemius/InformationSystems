@@ -44,4 +44,7 @@ public class Uploads {
 
     @Column(name = "uploads")
     private Long uploads;
+
+    @Column(name = "fileS3Key")
+    private String fileS3Key;
 }

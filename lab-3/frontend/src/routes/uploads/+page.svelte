@@ -20,6 +20,7 @@
 	import { type Upload } from '$lib/types/uploads';
 	import type { CreateApi, EditApi, ShowApi } from '$lib/types/togglers';
 	import { Badge } from '$lib/components/ui/badge';
+	import DownloadIcon from '@tabler/icons-svelte/icons/download';
 
 	let currentPage = $state(0);
 	let totalElements = $state(0);
@@ -203,9 +204,31 @@
 								{/if}
 							</Table.Cell>
 							<Table.Cell>{upload.uploads ?? '-'}</Table.Cell>
-							<!-- <Table.Cell>
-								{@render DataTableActions(coordinate)}
-							</Table.Cell> -->
+							<Table.Cell>
+								<Button
+									variant="outline"
+									disabled={upload.type !== 'SUCCESS'}
+									onclick={async () => {
+										try {
+											const resp = await http.get(`/uploads/${upload.id}/file`);
+											const tomlData = resp.data;
+											const blob = new Blob([tomlData], { type: 'text/plain' });
+											const url = URL.createObjectURL(blob);
+											const a = document.createElement('a');
+											a.href = url;
+											a.download = 'request.toml';
+											document.body.appendChild(a);
+											a.click();
+											document.body.removeChild(a);
+											URL.revokeObjectURL(url);
+										} catch (ex) {
+											toast('Файл не найден');
+										}
+									}}
+								>
+									<DownloadIcon />
+								</Button>
+							</Table.Cell>
 						</Table.Row>
 					{/each}
 				</Table.Body>

@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Component
@@ -114,6 +116,11 @@ public class TwoPhaseImportCoordinator {
             markRollback();
         }
 
+        if (result.isSuccess()) {
+            result.setFileS3Key(safeHooks.fileS3Key());
+        } else {
+            result.setFileS3Key(null);
+        }
         return result;
     }
 
@@ -121,7 +128,7 @@ public class TwoPhaseImportCoordinator {
         try {
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
         } catch (Exception ignored) {
-            // No active transaction - nothing to mark
+            // No active transaction
         }
     }
 
@@ -129,19 +136,21 @@ public class TwoPhaseImportCoordinator {
         private final Runnable prepare;
         private final Runnable commit;
         private final Runnable rollback;
+        private final Callable<String> getFileS3Key;
 
-        private TwoPhaseHooks(Runnable prepare, Runnable commit, Runnable rollback) {
+        private TwoPhaseHooks(Runnable prepare, Runnable commit, Runnable rollback, Callable<String> getFileS3Key) {
             this.prepare = prepare;
             this.commit = commit;
             this.rollback = rollback;
+            this.getFileS3Key = getFileS3Key;
         }
 
-        public static TwoPhaseHooks of(Runnable prepare, Runnable commit, Runnable rollback) {
-            return new TwoPhaseHooks(prepare, commit, rollback);
+        public static TwoPhaseHooks of(Runnable prepare, Runnable commit, Runnable rollback, Callable<String> getFileS3Key) {
+            return new TwoPhaseHooks(prepare, commit, rollback, getFileS3Key);
         }
 
         public static TwoPhaseHooks noop() {
-            return new TwoPhaseHooks(() -> {}, () -> {}, () -> {});
+            return new TwoPhaseHooks(() -> {}, () -> {}, () -> {}, () -> null);
         }
 
         public void onPrepare() {
@@ -154,6 +163,14 @@ public class TwoPhaseImportCoordinator {
 
         public void onRollback() {
             rollback.run();
+        }
+
+        public String fileS3Key() {
+            try {
+                return getFileS3Key.call();
+            } catch (Exception ignored) {
+                return null;
+            }
         }
     }
 }

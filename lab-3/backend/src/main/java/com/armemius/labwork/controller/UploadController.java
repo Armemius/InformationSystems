@@ -12,11 +12,15 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.core.io.ByteArrayResource;
 
 import java.util.List;
 import java.util.Objects;
@@ -71,6 +75,27 @@ public class UploadController {
         return ResponseEntity.ok(new SimpleSuccessDto<>(
                 uploadService.getTotalCount(user)
         ));
+    }
+
+    @GetMapping("/{id}/file")
+    @Operation(
+            summary = "Download uploaded file by id",
+            description = "Admin can download any file, regular users can download only their own uploads."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "File downloaded successfully"),
+            @ApiResponse(responseCode = "404", description = "Upload not found or access denied")
+    })
+    public ResponseEntity<ByteArrayResource> downloadFile(
+            @CurrentUser @Parameter(hidden = true) AppUser user,
+            @PathVariable Long id
+    ) {
+        UploadService.DownloadedFile file = uploadService.downloadUploadFile(id, user);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + file.filename() + "\"")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .contentLength(file.content().length)
+                .body(new ByteArrayResource(file.content()));
     }
 }
 

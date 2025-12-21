@@ -30,7 +30,8 @@ public class S3ImportHooksFactory {
         return TwoPhaseImportCoordinator.TwoPhaseHooks.of(
                 () -> uploadToStaging(file, stagedKey),
                 () -> registerCommit(stagedKey, permanentKey),
-                () -> deleteStagingQuietly(stagedKey)
+                () -> deleteStagingQuietly(stagedKey),
+                () -> permanentKey
         );
     }
 
