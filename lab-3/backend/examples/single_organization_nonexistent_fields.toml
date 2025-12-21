@@ -1,0 +1,23 @@
+[[organizations]]
+name = "Tech Corp"
+annual_turnover = 1000000.0
+employees_count = 50
+rating = 4.5
+type = "COMMERCIAL"
+
+[organizations.coordinates]
+id = -1
+
+[organizations.official_address]
+street = "Main Street 123"
+zip_code = "12345"
+
+[organizations.official_address.town]
+id = -1
+
+[organizations.postal_address]
+street = "12345"
+zip_code = "54321"
+
+[organizations.postal_address.town]
+id = -1

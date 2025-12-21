@@ -1,0 +1,26 @@
+[[organizations]]
+name = "INVALID"
+annual_turnover = 1000000.0
+employees_count = 50
+rating = 4.5
+type = "COMMERCIAL"
+
+[organizations.coordinates]
+x = 10.5
+
+[organizations.official_address]
+street = "Main Street 123"
+zip_code = "DEEZ CODE"
+
+[organizations.official_address.town]
+x = 100
+
+[organizations.postal_address]
+street = "12345"
+zip_code = "54321"
+sample_field = true
+
+[organizations.postal_address.town]
+x = 150
+y = 250.5
+z = 350.0
